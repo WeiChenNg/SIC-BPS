@@ -20,5 +20,4 @@ version: "1.0.0"
 date-released: "2026-06-08"
 license: MIT
 repository-code: "https://github.com/WeiChenNg/SIC-BPS"
-# Add once the Zenodo release is published:
-# doi: "10.5281/zenodo.XXXXXXX"
+doi: "10.5281/zenodo.20588453"
