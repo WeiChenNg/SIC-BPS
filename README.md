@@ -1,5 +1,8 @@
 # SIC-BPS: Bottleneck Prompt Sidecars for SSM-Based Low-Light Image Enhancement
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.20588453.svg)](https://doi.org/10.5281/zenodo.20588453)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+
 Official code and pretrained models for the paper:
 
 > **Stabilizing Illumination Conditioning in SSM-Based Low-Light Image Enhancement with Bottleneck Prompt Sidecars**
