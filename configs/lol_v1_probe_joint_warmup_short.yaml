@@ -1,0 +1,65 @@
+# Short Probe D: IA-ASE + Delta/B with conservative warmup
+# Purpose: test the most realistic viable path under a short budget
+# Strategy:
+# - keep IE warmup
+# - keep prompts + Delta/B OFF for the first 3K joint iters
+# - ramp them in over 6K iters
+# - use weaker illumination losses than the failed long run
+
+model:
+  channels: [48, 96, 192]
+  num_blocks: [2, 2, 2]
+  bottleneck_blocks: 2
+  num_prompts: 8
+  expand_ratio: 2
+  d_state: 16
+  use_ia_ase: true
+  use_delta_b_mod: true
+  use_ign: false
+  ign_k: [0, 0, 0]
+  bottleneck_ign_k: 0
+
+data:
+  dataset: lol_v1_probe_joint_warmup_short
+  root: ./mamballie/data/LOL-v1
+  train_patch_size: 128
+  batch_size: 8
+  num_workers: 4
+
+training:
+  phase1_iters: 5000
+  phase2_iters: 15000
+  optimizer: adamw
+  base_lr: 3.0e-4
+  ie_lr: 3.0e-5
+  weight_decay: 1.0e-4
+  warmup_iters: 500
+  scheduler: cosine_restart
+  scheduler_periods: [5000, 10000]
+  min_lr: 1.0e-6
+  gumbel_tau_start: 1.0
+  gumbel_tau_end: 0.1
+  gumbel_anneal_iters: 10000
+  grad_clip_norm: 1.0
+  use_amp: true
+  module_warmup_start: 3000
+  module_warmup_end: 9000
+  illum_loss_warmup_start: 3000
+  illum_loss_warmup_end: 9000
+  detach_illum_for_restorer: true
+
+loss:
+  lambda_percep: 0.01
+  lambda_illum_consist: 0.05
+  lambda_illum_smooth: 0.005
+  charbonnier_eps: 1.0e-3
+
+eval:
+  save_images: true
+  metrics: [psnr, ssim, lpips, masked_psnr, masked_ssim]
+
+logging:
+  log_dir: ./experiments/lol_v1_probe_joint_warmup_short
+  log_interval: 100
+  val_interval: 1000
+  save_interval: 5000

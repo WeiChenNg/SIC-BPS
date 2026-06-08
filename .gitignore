@@ -1,0 +1,29 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ipynb_checkpoints/
+
+# Environments
+.venv/
+venv/
+env/
+
+# OS
+.DS_Store
+
+# Training artifacts (do not commit)
+experiments/
+runs/
+seed_experiments/
+seed_run/
+slurm_logs/
+*.log
+wandb/
+events.out.tfevents.*
+
+# Datasets (download separately; see README)
+mamballie/data/LOL-v1/
+mamballie/data/LOL-v2-real/
+mamballie/data/LOL-v2-synthetic/

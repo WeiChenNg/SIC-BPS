@@ -1,0 +1,84 @@
+# Ablation Experiment 2b: IA-ASE + Δ/B with Gradual Module Activation
+#
+# Key insight: IA-ASE/Δ/B modules use IE's illumination output to modify
+# SSM parameters. With immature IE (only 5K warmup), these modifications
+# corrupt SSM processing → multi-color artifacts, PSNR ~7-8.
+#
+# Solution: Three-phase approach within Phase 2:
+#   Phase 2, iter 0-30K:    module_scale = 0 (pure SSM, like ablation_base)
+#   Phase 2, iter 30K-50K:  module_scale 0→1 (gradually activate IA-ASE/Δ/B)
+#   Phase 2, iter 50K+:     module_scale = 1 (full model)
+#
+# Additionally: detach illum_map gradient when feeding to restorer,
+# preventing SSM←→IE gradient coupling. IE only trained by illum losses.
+#
+# Success criteria:
+#   PSNR > 24.5 at 30K (base mode should match ablation_base)
+#   PSNR > 24.0 during 30K-50K transition
+#   PSNR > 24.5 after 50K (IA-ASE/Δ/B should add value, not harm)
+
+model:
+  channels: [48, 96, 192]
+  num_blocks: [2, 2, 2]
+  bottleneck_blocks: 2
+  num_prompts: 8
+  expand_ratio: 2
+  d_state: 16
+  use_ia_ase: true        # ON — but controlled by module_scale
+  use_delta_b_mod: true   # ON — but controlled by module_scale
+  use_ign: false           # OFF — test separately later
+  ign_k: [0, 0, 0]
+  bottleneck_ign_k: 0
+
+data:
+  dataset: lol_v1
+  root: ./mamballie/data/LOL-v1
+  train_patch_size: 128
+  batch_size: 8
+  num_workers: 4
+
+training:
+  phase1_iters: 10000       # Extended IE warmup (was 5K)
+  phase2_iters: 150000
+  optimizer: adamw
+  base_lr: 3.0e-4
+  ie_lr: 3.0e-5
+  weight_decay: 1.0e-4
+  warmup_iters: 1000
+  scheduler: cosine_restart
+  scheduler_periods: [46000, 104000]
+  min_lr: 1.0e-6
+  gumbel_tau_start: 1.0
+  gumbel_tau_end: 0.1
+  gumbel_anneal_iters: 50000
+  grad_clip_norm: 1.0
+  use_amp: true
+
+  # --- Gradual module activation ---
+  # module_scale: 0→1 linearly over [warmup_start, warmup_end] iters in Phase 2
+  module_warmup_start: 30000   # First 30K iters: pure SSM backbone
+  module_warmup_end: 50000     # 30K-50K: linear ramp 0→1
+
+  # Illum loss warmup: synced with module activation
+  # (no illum losses during base-mode phase)
+  illum_loss_warmup_start: 30000
+  illum_loss_warmup_end: 50000
+
+  # Gradient isolation: prevents SSM gradients from flowing back to IE
+  detach_illum_for_restorer: true
+
+loss:
+  lambda_percep: 0.01         # Same as ablation_base (conservative)
+  lambda_illum_consist: 0.1   # Activated gradually via illum_loss_scale
+  lambda_illum_smooth: 0.01   # Activated gradually via illum_loss_scale
+  charbonnier_eps: 1.0e-3
+
+eval:
+  save_images: true
+  metrics: [psnr, ssim, lpips, masked_psnr, masked_ssim]
+
+logging:
+  log_dir: ./experiments/lol_v1_ablation_ia_warmup
+  log_interval: 100
+  val_interval: 5000
+  save_interval: 10000
