@@ -10,7 +10,7 @@ Official code and pretrained models for the paper:
 > *(Under review.)* — DOI: _to be added on acceptance_
 
 <p align="center">
-  <img src="assets/architecture.png" width="90%" alt="MambaLLIE architecture">
+  <img src="assets/architecture.png" width="90%" alt="SIC-BPS architecture">
 </p>
 
 ## Overview
