@@ -1,0 +1,24 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+title: "SIC-BPS: Bottleneck Prompt Sidecars for SSM-Based Low-Light Image Enhancement"
+abstract: >-
+  Official code and pretrained models for "Stabilizing Illumination Conditioning in
+  SSM-Based Low-Light Image Enhancement with Bottleneck Prompt Sidecars."
+type: software
+authors:
+  - family-names: "Ng"
+    given-names: "Wei Chen"
+  - family-names: "Xie"
+    given-names: "Qiyi"
+  - family-names: "Tan"
+    given-names: "Jian Ding"
+  - family-names: "Lee"
+    given-names: "Yan Kang"
+  - family-names: "Abdullah"
+    given-names: "Abdulrab Hakim Qaid"
+version: "1.0.0"
+date-released: "2026-06-08"
+license: MIT
+repository-code: "https://github.com/WeiChenNg/SIC-BPS"
+# Add once the Zenodo release is published:
+# doi: "10.5281/zenodo.XXXXXXX"

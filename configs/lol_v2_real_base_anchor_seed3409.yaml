@@ -1,0 +1,58 @@
+model:
+  channels: [48, 96, 192]
+  num_blocks: [2, 2, 2]
+  bottleneck_blocks: 2
+  num_prompts: 8
+  expand_ratio: 2
+  d_state: 16
+  conditioning_mode: none
+  conditioning_scope: all
+  use_ign: false
+  ign_k: [0, 0, 0]
+  bottleneck_ign_k: 0
+
+data:
+  dataset: lol_v2_real_base_anchor_seed3409
+  root: ./mamballie/data/LOL-v2-real
+  train_patch_size: 128
+  batch_size: 8
+  num_workers: 4
+
+training:
+  seed: 3409
+  phase1_iters: 5000
+  phase2_iters: 175000
+  optimizer: adamw
+  base_lr: 3.0e-4
+  ie_lr: 3.0e-5
+  weight_decay: 1.0e-4
+  warmup_iters: 1000
+  scheduler: cosine_restart
+  scheduler_periods: [46000, 130000]
+  min_lr: 1.0e-6
+  gumbel_tau_start: 1.0
+  gumbel_tau_end: 0.1
+  gumbel_anneal_iters: 50000
+  grad_clip_norm: 1.0
+  use_amp: true
+  module_warmup_start: 3000
+  module_warmup_end: 9000
+  detach_illum_for_restorer: true
+
+loss:
+  lambda_percep: 0.01
+  lambda_illum_consist: 0.0
+  lambda_illum_smooth: 0.0
+  charbonnier_eps: 1.0e-3
+
+eval:
+  save_images: true
+  tau: 0.1
+  module_scale: 1.0
+  metrics: [psnr, ssim, lpips, masked_psnr, masked_ssim]
+
+logging:
+  log_dir: ./experiments/lol_v2_real_base_anchor_seed3409
+  log_interval: 100
+  val_interval: 5000
+  save_interval: 10000

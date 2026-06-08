@@ -1,0 +1,56 @@
+# Ablation Experiment 1: Bare Mamba U-Net (no illumination-aware modules)
+# Purpose: Verify the base SSM architecture can learn image enhancement
+# Expected: PSNR should reach 20+ dB if the backbone works correctly
+
+model:
+  channels: [48, 96, 192]
+  num_blocks: [2, 2, 2]
+  bottleneck_blocks: 2
+  num_prompts: 8
+  expand_ratio: 2
+  d_state: 16
+  use_ia_ase: false       # OFF — no illumination prompts
+  use_delta_b_mod: false  # OFF — no Δ/B modulation
+  use_ign: false          # OFF — no illumination-guided reordering
+  ign_k: [0, 0, 0]
+  bottleneck_ign_k: 0
+
+data:
+  dataset: lol_v1
+  root: ./mamballie/data/LOL-v1
+  train_patch_size: 128
+  batch_size: 8
+  num_workers: 4
+
+training:
+  phase1_iters: 5000
+  phase2_iters: 150000
+  optimizer: adamw
+  base_lr: 3.0e-4
+  ie_lr: 3.0e-5
+  weight_decay: 1.0e-4
+  warmup_iters: 1000
+  scheduler: cosine_restart
+  scheduler_periods: [46000, 104000]
+  min_lr: 1.0e-6
+  gumbel_tau_start: 1.0
+  gumbel_tau_end: 0.1
+  gumbel_anneal_iters: 50000
+  grad_clip_norm: 1.0
+  use_amp: true
+
+loss:
+  lambda_percep: 0.01     # REDUCED from 0.04 — less VGG dominance
+  lambda_illum_consist: 0.0  # OFF — no consistency loss
+  lambda_illum_smooth: 0.0   # OFF — no smoothness loss
+  charbonnier_eps: 1.0e-3
+
+eval:
+  save_images: true
+  metrics: [psnr, ssim, lpips, masked_psnr, masked_ssim]
+
+logging:
+  log_dir: ./experiments/lol_v1_ablation_base
+  log_interval: 100
+  val_interval: 5000
+  save_interval: 10000

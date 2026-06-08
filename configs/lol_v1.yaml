@@ -1,0 +1,56 @@
+model:
+  channels: [48, 96, 192]
+  num_blocks: [2, 2, 2] # per encoder/decoder scale
+  bottleneck_blocks: 2
+  num_prompts: 8 # T — illumination zone prompts
+  expand_ratio: 2 # SSM expansion factor
+  d_state: 16 # SSM state dimension
+  use_ia_ase: true
+  use_delta_b_mod: true
+  use_ign: true
+  ign_k: [0, 2, 0] # per encoder scale: 0=no IGN, 2=K=2 at mid-scale
+  bottleneck_ign_k: 4 # K=4 at bottleneck (separate from encoder)
+
+data:
+  dataset: lol_v1
+  root: ./mamballie/data/LOL-v1
+  train_patch_size: 128 # training patch size (matches Retinexformer)
+  batch_size: 8
+  num_workers: 4
+
+training:
+  # Phase 1: IE warm-up
+  phase1_iters: 5000
+  # Phase 2: Joint training (150K iters, matches Retinexformer/RetinexMamba)
+  phase2_iters: 150000
+  optimizer: adamw
+  base_lr: 3.0e-4
+  ie_lr: 3.0e-5 # 1/10th of base
+  weight_decay: 1.0e-4
+  warmup_iters: 1000 # linear LR warmup in Phase 2
+  # CosineAnnealingRestartCyclic: two periods
+  # Period 1: 46K iters at fixed LR, Period 2: 104K iters annealing to min_lr
+  scheduler: cosine_restart
+  scheduler_periods: [46000, 104000]
+  min_lr: 1.0e-6
+  gumbel_tau_start: 1.0
+  gumbel_tau_end: 0.1
+  gumbel_anneal_iters: 50000
+  grad_clip_norm: 1.0
+  use_amp: true
+
+loss:
+  lambda_percep: 0.04
+  lambda_illum_consist: 0.1
+  lambda_illum_smooth: 0.01
+  charbonnier_eps: 1.0e-3
+
+eval:
+  save_images: true
+  metrics: [psnr, ssim, lpips, masked_psnr, masked_ssim]
+
+logging:
+  log_dir: ./experiments/lol_v1
+  log_interval: 100 # print/log every N iterations
+  val_interval: 5000 # validate every N iterations
+  save_interval: 10000 # save checkpoint every N iterations
