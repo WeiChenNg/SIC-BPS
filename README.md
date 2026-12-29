@@ -7,7 +7,7 @@ Official code and pretrained models for the paper:
 
 > **Stabilizing Illumination Conditioning in SSM-Based Low-Light Image Enhancement with Bottleneck Prompt Sidecars**
 > Ng Wei Chen, Qiyi Xie, Jian Ding Tan, Lee Yan Kang, Abdulrab Hakim Qaid Abdullah
-> *(Under review.)* — DOI: _to be added on acceptance_
+> Preprint: [arXiv:2610.22958](https://arxiv.org/abs/2610.22958)
 
 <p align="center">
   <img src="assets/architecture.png" width="90%" alt="SIC-BPS architecture">
@@ -114,7 +114,7 @@ configs used in the paper.
   author  = {Ng, Wei Chen and Xie, Qiyi and Tan, Jian Ding and
              Lee, Yan Kang and Abdullah, Abdulrab Hakim Qaid},
   year    = {2026},
-  note    = {Under review}
+  note    = {Preprint, arXiv:2610.22958}
 }
 ```
 
